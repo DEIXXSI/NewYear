@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="theme-color" content="#091426" />
+    <title>Зимняя деревня — подарок</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Pixelify+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="weather" aria-hidden="true"></canvas>
+
+    <!-- СТАРТ -->
+    <section id="start-screen" class="screen start-screen active">
+      <div class="hero-card">
+        <p class="eyebrow">маленькое новогоднее приключение</p>
+        <h1>С Новым годом,<br /><span>любимый</span> ❄️</h1>
+        <p class="lead">
+          Пиксельная вечерняя деревня: кафе с какао, каток, горка с санками,
+          снежки и уютные огни.
+        </p>
+        <canvas id="intro-art" width="460" height="260"></canvas>
+        <button id="start-btn" class="primary-btn">
+          Начать прогулку <span>→</span>
+        </button>
+        <p class="tiny-note">
+          WASD / стрелки — идти · Пробел — прыжок · E — действие · Q — обняться
+          · F — поцеловаться · G — снежки
+        </p>
+      </div>
+    </section>
+
+    <!-- ИГРА -->
+    <section id="game-screen" class="screen game-screen">
+      <canvas id="game" aria-label="Игровая карта"></canvas>
+
+      <div class="hud hud-top">
+        <div class="hud-left">
+          <div class="brand">
+            <span class="brand-star">✦</span> Зимняя деревня
+          </div>
+          <div id="zone-badge" class="zone-badge">Площадь</div>
+        </div>
+        <div class="hud-right">
+          <div class="warm-meter" title="Тепло наших сердечек">
+            <span>♥</span><b id="warm-count">0</b>
+          </div>
+          <div class="volume-wrap" title="Громкость музыки">
+            <span>🔊</span>
+            <input
+              id="volume-slider"
+              type="range"
+              min="0"
+              max="100"
+              value="40"
+              aria-label="Громкость"
+            />
+          </div>
+          <button id="help-toggle" class="icon-btn" aria-label="Инструкция">
+            ?
+          </button>
+          <button id="quests-toggle" class="icon-btn" aria-label="Задания">
+            ☰
+          </button>
+          <button id="sound-btn" class="icon-btn" aria-label="Звук">♫</button>
+          <button id="pause-btn" class="icon-btn" aria-label="Пауза">Ⅱ</button>
+        </div>
+      </div>
+
+      <!-- Инструкция -->
+      <aside id="help-panel" class="help-panel hidden">
+        <h3>Управление</h3>
+        <ul>
+          <li>
+            <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>←</kbd
+            ><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> — идти
+          </li>
+          <li><kbd>Пробел</kbd> — прыжок</li>
+          <li><kbd>E</kbd> — действие (кафе, столик, санки, снеговик, ёлка)</li>
+          <li><kbd>Q</kbd> — обняться (камера приближается к паре)</li>
+          <li><kbd>F</kbd> — поцеловаться (камера приближается к паре)</li>
+          <li><kbd>G</kbd> — кинуть снежок</li>
+          <li><kbd>Esc</kbd> / <kbd>P</kbd> — пауза</li>
+        </ul>
+        <p class="help-note">
+          Исследуй деревню: дорожки ведут к кафе, катку, горке, пруду и тихой
+          поляне.
+        </p>
+      </aside>
+
+      <!-- Панель заданий -->
+      <aside id="quest-panel" class="quest-panel">
+        <div class="panel-heading">
+          <span>❄</span>
+          <div>
+            <h2>Наша прогулка</h2>
+            <p>Чем больше тепла — тем ярче ёлка</p>
+          </div>
+        </div>
+        <div class="warm-block">
+          <div class="warm-track"><div id="warm-bar"></div></div>
+          <p id="warm-label" class="warm-label">0 / 12 тепла</p>
+        </div>
+        <div class="panel-section">
+          <h3>Что мы уже нашли</h3>
+          <ul id="found-list" class="found-list"></ul>
+        </div>
+        <div class="panel-section hint-box">
+          <b>Подсказка</b>
+          <p id="hint-text">Подойди к объекту и нажми E.</p>
+        </div>
+      </aside>
+
+      <div id="toast" class="toast">Исследуй деревню и собирай тепло ♥</div>
+
+      <div id="action-prompt" class="action-prompt hidden">
+        <b>E</b><span id="action-text">Действие</span>
+      </div>
+
+      <div id="pause-overlay" class="pause-overlay hidden">
+        <div class="pause-card">
+          <h2>Пауза ❄</h2>
+          <p>Наша прогулка подождёт.</p>
+          <button id="resume-btn" class="primary-btn">Продолжить</button>
+        </div>
+      </div>
+
+      <!-- Мобильное управление -->
+      <div class="mobile-controls" aria-label="Экранное управление">
+        <div class="dpad">
+          <button data-dir="up">▲</button>
+          <div>
+            <button data-dir="left">◀</button>
+            <button data-dir="down">▼</button>
+            <button data-dir="right">▶</button>
+          </div>
+        </div>
+        <div class="mobile-actions">
+          <button id="mobile-jump">Прыжок</button>
+          <button id="mobile-act">Действие</button>
+          <button id="mobile-hug">Обнять</button>
+          <button id="mobile-kiss">Поцелуй</button>
+          <button id="mobile-snowball">Снежок</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ФИНАЛ -->
+    <section id="final-screen" class="screen final-screen">
+      <canvas id="fireworks" width="900" height="450"></canvas>
+      <div class="final-card">
+        <p class="eyebrow">и вот праздник наступил</p>
+        <h1>Как же у нас тепло! 🎄</h1>
+        <div class="final-couple" aria-hidden="true">♡　❄　♡</div>
+        <p id="final-message" class="final-message"></p>
+
+        <!-- ГАЛЕРЕЯ НА 11 ФОТО -->
+        <div class="gallery">
+          <figure class="polaroid">
+            <img src="images/photo1.jpg" alt="мои любимые объятия" />
+            <figcaption>мои любимые объятия</figcaption>
+          </figure>
+          <figure class="polaroid">
+            <img src="images/photo2.jpg" alt="уютно прижались" />
+            <figcaption>уютно прижались ♥</figcaption>
+          </figure>
+          <figure class="polaroid">
+            <img src="images/photo3.jpg" alt="закрыл мне рот" />
+            <figcaption>трендик</figcaption>
+          </figure>
+          <figure class="polaroid">
+            <img src="images/photo4.jpg" alt="ты и я под гирляндами" />
+            <figcaption>ты и я под гирляндами</figcaption>
+          </figure>
+          <figure class="polaroid">
+            <img src="images/photo5.jpg" alt="прячемся от холода" />
+            <figcaption>прячемся от холода</figcaption>
+          </figure>
+          <figure class="polaroid">
+            <img src="images/photo6.jpg" alt="тёплые воспоминания" />
+            <figcaption>тёплые воспоминания</figcaption>
+          </figure>
+          <figure class="polaroid">
+            <img src="images/photo7.jpg" alt="наши милые будни" />
+            <figcaption>наши милые будни</figcaption>
+          </figure>
+          <figure class="polaroid">
+            <img src="images/photo8.jpg" alt="твоя улыбка и огоньки" />
+            <figcaption>твоя улыбка и огоньки</figcaption>
+          </figure>
+          <figure class="polaroid">
+            <img src="images/photo9.jpg" alt="смешные и счастливые" />
+            <figcaption>смешные и счастливые</figcaption>
+          </figure>
+          <figure class="polaroid">
+            <img src="images/photo10.jpg" alt="вдвоём на природе" />
+            <figcaption>вдвоём на природе</figcaption>
+          </figure>
+          <figure class="polaroid">
+            <img src="images/photo11.jpg" alt="и ещё тысяча впереди" />
+            <figcaption>и ещё тысяча впереди ♡</figcaption>
+          </figure>
+        </div>
+
+        <button id="replay-btn" class="primary-btn">Гулять ещё раз ↻</button>
+      </div>
+    </section>
+
+    <!-- ЛАЙТБОКС -->
+    <div
+      id="lightbox"
+      class="lightbox hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Просмотр фото"
+    >
+      <button id="lb-close" class="lb-btn lb-close" aria-label="Закрыть">
+        ✕
+      </button>
+      <button id="lb-prev" class="lb-btn lb-prev" aria-label="Предыдущее фото">
+        ‹
+      </button>
+      <button id="lb-next" class="lb-btn lb-next" aria-label="Следующее фото">
+        ›
+      </button>
+      <figure class="lb-figure">
+        <img id="lb-img" src="" alt="" />
+        <figcaption id="lb-caption"></figcaption>
+      </figure>
+      <div id="lb-counter" class="lb-counter">1 / 11</div>
+    </div>
+
+    <!-- Положи music.mp3 и final.mp3 рядом с index.html -->
+    <audio id="music" src="music.mp3" loop preload="none"></audio>
+    <audio id="finalMusic" src="final.mp3" loop preload="none"></audio>
+    <script src="script.js"></script>
+  </body>
+</html>
